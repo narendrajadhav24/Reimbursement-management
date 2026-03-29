@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReimburseIO — Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ===== DESIGN TOKENS ===== */
+        :root {
+            --bg: #f0f2f5;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --purple: #8b5cf6;
+            --text: #111827;
+            --text-muted: #6b7280;
+            --glass-bg: rgba(255,255,255,0.75);
+            --glass-border: rgba(255,255,255,0.6);
+            --radius: 14px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.07);
+
+            /* Role accent colors */
+            --employee-color: #2563eb;
+            --employee-light: #eff6ff;
+            --employee-gradient: linear-gradient(135deg, #2563eb, #60a5fa);
+
+            --manager-color: #7c3aed;
+            --manager-light: #f5f3ff;
+            --manager-gradient: linear-gradient(135deg, #7c3aed, #a78bfa);
+
+            --finance-color: #059669;
+            --finance-light: #ecfdf5;
+            --finance-gradient: linear-gradient(135deg, #059669, #34d399);
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #dbeafe 0%, #fef3c7 50%, #ede9fe 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        h1, h2, h3, h4 { font-family: 'Syne', sans-serif; }
+
+        /* ===== GLASS ===== */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        /* ===== MAIN WRAPPER ===== */
+        .login-wrapper {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            animation: fadeUp 0.5s ease both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity:0; transform:translateY(20px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        /* ===== BRAND HEADER ===== */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 1.5rem;
+        }
+
+        .brand-icon {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 6px 20px rgba(37,99,235,0.35);
+        }
+
+        .brand-title { font-size: 1.7rem; font-weight: 800; color: #1e3a8a; }
+        .brand-title span { color: var(--primary); }
+        .brand-sub { text-align:center; color: var(--text-muted); font-size:0.88rem; margin-top:-0.5rem; }
+
+        /* ===== ROLE TABS ===== */
+        .role-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: rgba(255,255,255,0.5);
+            border-radius: var(--radius);
+        }
+
+        .role-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 0.75rem 0.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            background: transparent;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+        }
+
+        .role-tab:hover { background: rgba(255,255,255,0.6); color: var(--text); }
+
+        .role-tab .tab-icon {
+            width: 36px; height: 36px;
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+        }
+
+        .role-tab[data-role="employee"] .tab-icon { background: var(--employee-light); }
+        .role-tab[data-role="manager"]  .tab-icon { background: var(--manager-light); }
+        .role-tab[data-role="finance"]  .tab-icon { background: var(--finance-light); }
+
+        .role-tab.active[data-role="employee"] {
+            background: var(--employee-light);
+            border-color: var(--employee-color);
+            color: var(--employee-color);
+        }
+        .role-tab.active[data-role="manager"] {
+            background: var(--manager-light);
+            border-color: var(--manager-color);
+            color: var(--manager-color);
+        }
+        .role-tab.active[data-role="finance"] {
+            background: var(--finance-light);
+            border-color: var(--finance-color);
+            color: var(--finance-color);
+        }
+
+        .role-tab.active[data-role="employee"] .tab-icon { background: var(--employee-gradient); }
+        .role-tab.active[data-role="manager"]  .tab-icon { background: var(--manager-gradient); }
+        .role-tab.active[data-role="finance"]  .tab-icon { background: var(--finance-gradient); }
+        .role-tab.active .tab-icon svg, .role-tab.active .tab-icon { color: white; }
+
+        /* ===== LOGIN CARD ===== */
+        .login-card {
+            padding: 2rem;
+            display: none;
+            flex-direction: column;
+            gap: 1.25rem;
+            animation: slideIn 0.3s ease both;
+        }
+
+        .login-card.active { display: flex; }
+
+        @keyframes slideIn {
+            from { opacity:0; transform:translateY(8px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        .card-role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            width: fit-content;
+        }
+
+        .badge-employee { background: var(--employee-light); color: var(--employee-color); }
+        .badge-manager  { background: var(--manager-light);  color: var(--manager-color);  }
+        .badge-finance  { background: var(--finance-light);  color: var(--finance-color);  }
+
+        .card-title { font-size: 1.4rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+        .card-subtitle { font-size: 0.85rem; color: var(--text-muted); margin-top:-0.5rem; }
+
+        /* ===== FORM ELEMENTS ===== */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            color: var(--text-muted);
+            width: 17px; height: 17px;
+            pointer-events: none;
+        }
+
+        .glass-input {
+            background: rgba(255,255,255,0.55);
+            border: 1.5px solid rgba(0,0,0,0.1);
+            border-radius: 9px;
+            padding: 11px 14px 11px 40px;
+            font-size: 0.92rem;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            transition: all 0.2s;
+            width: 100%;
+        }
+        .glass-input:focus {
+            outline: none;
+            background: rgba(255,255,255,0.92);
+        }
+
+        input[data-role="employee"]:focus { border-color: var(--employee-color); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+        input[data-role="manager"]:focus  { border-color: var(--manager-color);  box-shadow: 0 0 0 3px rgba(124,58,237,0.12); }
+        input[data-role="finance"]:focus  { border-color: var(--finance-color);  box-shadow: 0 0 0 3px rgba(5,150,105,0.12); }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        /* ===== HINT BOX ===== */
+        .hint-box {
+            background: rgba(255,255,255,0.45);
+            border: 1px dashed rgba(0,0,0,0.12);
+            border-radius: 9px;
+            padding: 10px 14px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .hint-box strong { color: var(--text); }
+
+        /* ===== ERROR ===== */
+        .error-msg {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            border-radius: 8px;
+            padding: 9px 13px;
+            color: #dc2626;
+            font-size: 0.83rem;
+            font-weight: 500;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+        .error-msg.visible { display: flex; }
+
+        /* ===== LOGIN BUTTON ===== */
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 0.01em;
+        }
+        .btn-login:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+        .btn-login:active { transform: translateY(0); }
+
+        .btn-employee { background: var(--employee-gradient); }
+        .btn-manager  { background: var(--manager-gradient); }
+        .btn-finance  { background: var(--finance-gradient); }
+
+        /* ===== LOADING SPINNER ===== */
+        .spinner {
+            width: 16px; height: 16px;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            display: none;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .btn-login.loading .spinner { display: block; }
+        .btn-login.loading .btn-text { display: none; }
+
+        /* ===== FOOTER ===== */
+        .login-footer {
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            padding-bottom: 1rem;
+        }
+
+        /* ===== ROLE DIVIDER ===== */
+        .role-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+        .role-divider::before, .role-divider::after {
+            content:''; flex:1; height:1px;
+            background: rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-wrapper">
+
+    <!-- Brand Header -->
+    <div class="brand-header">
+        <div class="brand-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L2 7l10 5 10-5-10-5z" fill="white"/>
+                <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <h1 class="brand-title">Reimburse<span>IO</span></h1>
+    </div>
+    <p class="brand-sub">Expense Management Portal — Select your role to sign in</p>
+
+    <!-- Role Selector Tabs -->
+    <div class="glass-panel role-tabs" id="roleTabs">
+        <button class="role-tab active" data-role="employee" onclick="switchRole('employee')">
+            <div class="tab-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            Employee
+        </button>
+        <button class="role-tab" data-role="manager" onclick="switchRole('manager')">
+            <div class="tab-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+            </div>
+            Manager
+        </button>
+        <button class="role-tab" data-role="finance" onclick="switchRole('finance')">
+            <div class="tab-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+            </div>
+            Finance
+        </button>
+    </div>
+
+    <!-- ═══════════════ EMPLOYEE LOGIN CARD ═══════════════ -->
+    <div class="glass-panel login-card active" id="card-employee">
+        <div class="card-role-badge badge-employee">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Employee Portal
+        </div>
+        <div>
+            <h2 class="card-title">Welcome back 👋</h2>
+            <p class="card-subtitle">Sign in to submit and track your expense claims</p>
+        </div>
+
+        <div class="role-divider">credentials</div>
+
+        <div class="hint-box">
+            <strong>Demo credentials:</strong><br>
+            Email: <strong>sarah@company.com</strong> &nbsp;|&nbsp; Password: <strong>employee123</strong>
+        </div>
+
+        <div class="form-group">
+            <label for="emp-email">Work Email</label>
+            <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <input type="email" id="emp-email" class="glass-input" data-role="employee"
+                    placeholder="sarah@company.com" value="sarah@company.com" autocomplete="email">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="emp-password">Password</label>
+            <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                <input type="password" id="emp-password" class="glass-input" data-role="employee"
+                    placeholder="••••••••••" value="employee123" autocomplete="current-password">
+                <button type="button" class="toggle-password" onclick="togglePwd('emp-password', this)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="error-msg" id="emp-error">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="emp-error-text">Invalid credentials. Please try again.</span>
+        </div>
+
+        <button class="btn-login btn-employee" id="emp-btn" onclick="handleLogin('employee')">
+            <span class="btn-text">Sign In as Employee</span>
+            <div class="spinner"></div>
+        </button>
+    </div>
+
+    <!-- ═══════════════ MANAGER LOGIN CARD ═══════════════ -->
+    <div class="glass-panel login-card" id="card-manager">
+        <div class="card-role-badge badge-manager">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+            Manager Portal
+        </div>
+        <div>
+            <h2 class="card-title">Manager Access 👔</h2>
+            <p class="card-subtitle">Review and approve team expense claims</p>
+        </div>
+
+        <div class="role-divider">credentials</div>
+
+        <div class="hint-box">
+            <strong>Demo credentials:</strong><br>
+            Email: <strong>alex@company.com</strong> &nbsp;|&nbsp; Password: <strong>manager123</strong>
+        </div>
+
+        <div class="form-group">
+            <label for="mgr-email">Work Email</label>
+            <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <input type="email" id="mgr-email" class="glass-input" data-role="manager"
+                    placeholder="alex@company.com" value="alex@company.com" autocomplete="email">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="mgr-password">Password</label>
+            <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                <input type="password" id="mgr-password" class="glass-input" data-role="manager"
+                    placeholder="••••••••••" value="manager123" autocomplete="current-password">
+                <button type="button" class="toggle-password" onclick="togglePwd('mgr-password', this)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="error-msg" id="mgr-error">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="mgr-error-text">Invalid credentials. Please try again.</span>
+        </div>
+
+        <button class="btn-login btn-manager" id="mgr-btn" onclick="handleLogin('manager')">
+            <span class="btn-text">Sign In as Manager</span>
+            <div class="spinner"></div>
+        </button>
+    </div>
+
+    <!-- ═══════════════ FINANCE ADMIN LOGIN CARD ═══════════════ -->
+    <div class="glass-panel login-card" id="card-finance">
+        <div class="card-role-badge badge-finance">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+            Finance Admin Portal
+        </div>
+        <div>
+            <h2 class="card-title">Finance Access 💼</h2>
+            <p class="card-subtitle">Manage reimbursements, payouts, and financial analytics</p>
+        </div>
+
+        <div class="role-divider">credentials</div>
+
+        <div class="hint-box">
+            <strong>Demo credentials:</strong><br>
+            Email: <strong>jordan@company.com</strong> &nbsp;|&nbsp; Password: <strong>finance123</strong>
+        </div>
+
+        <div class="form-group">
+            <label for="fin-email">Work Email</label>
+            <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <input type="email" id="fin-email" class="glass-input" data-role="finance"
+                    placeholder="jordan@company.com" value="jordan@company.com" autocomplete="email">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="fin-password">Password</label>
+            <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                <input type="password" id="fin-password" class="glass-input" data-role="finance"
+                    placeholder="••••••••••" value="finance123" autocomplete="current-password">
+                <button type="button" class="toggle-password" onclick="togglePwd('fin-password', this)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="error-msg" id="fin-error">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="fin-error-text">Invalid credentials. Please try again.</span>
+        </div>
+
+        <button class="btn-login btn-finance" id="fin-btn" onclick="handleLogin('finance')">
+            <span class="btn-text">Sign In as Finance Admin</span>
+            <div class="spinner"></div>
+        </button>
+    </div>
+
+    <div class="login-footer">© 2026 ReimburseIO · Expense Management Platform</div>
+</div>
+
+<script>
+    // ──────────────────────────────────────────
+    // CREDENTIALS DATABASE (demo – hardcoded)
+    // In production replace with real API calls
+    // ──────────────────────────────────────────
+    const CREDENTIALS = {
+        employee: { email: 'sarah@company.com',  password: 'employee123' },
+        manager:  { email: 'alex@company.com',   password: 'manager123'  },
+        finance:  { email: 'jordan@company.com', password: 'finance123'  },
+    };
+
+    const CONFIG = {
+        employee: { emailId: 'emp-email',  pwdId: 'emp-password', errId: 'emp-error', errTxtId: 'emp-error-text', btnId: 'emp-btn' },
+        manager:  { emailId: 'mgr-email',  pwdId: 'mgr-password', errId: 'mgr-error', errTxtId: 'mgr-error-text', btnId: 'mgr-btn' },
+        finance:  { emailId: 'fin-email',  pwdId: 'fin-password', errId: 'fin-error', errTxtId: 'fin-error-text', btnId: 'fin-btn' },
+    };
+
+    // ── SWITCH ROLE TAB ──────────────────────
+    function switchRole(role) {
+        // Update tabs
+        document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+        document.querySelector(`.role-tab[data-role="${role}"]`).classList.add('active');
+
+        // Update cards
+        document.querySelectorAll('.login-card').forEach(c => c.classList.remove('active'));
+        document.getElementById(`card-${role}`).classList.add('active');
+    }
+
+    // ── TOGGLE PASSWORD VISIBILITY ───────────
+    function togglePwd(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.innerHTML = show
+            ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22"/></svg>`
+            : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    }
+
+    // ── SHOW ERROR ───────────────────────────
+    function showError(role, msg) {
+        const c = CONFIG[role];
+        document.getElementById(c.errTxtId).textContent = msg;
+        document.getElementById(c.errId).classList.add('visible');
+    }
+    function clearError(role) {
+        document.getElementById(CONFIG[role].errId).classList.remove('visible');
+    }
+
+    // ── LOGIN HANDLER ────────────────────────
+    function handleLogin(role) {
+        clearError(role);
+        const c = CONFIG[role];
+        const email    = document.getElementById(c.emailId).value.trim();
+        const password = document.getElementById(c.pwdId).value;
+        const btn      = document.getElementById(c.btnId);
+
+        // Validation
+        if (!email) { showError(role, 'Please enter your email address.'); return; }
+        if (!password) { showError(role, 'Please enter your password.'); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showError(role, 'Please enter a valid email address.'); return;
+        }
+
+        // Credential check
+        const cred = CREDENTIALS[role];
+        if (email !== cred.email || password !== cred.password) {
+            showError(role, 'Incorrect email or password. Check demo credentials above.');
+            return;
+        }
+
+        // Show loading state
+        btn.classList.add('loading');
+        btn.disabled = true;
+
+        // Simulate auth delay → redirect
+        setTimeout(() => {
+            // Store current role in sessionStorage so app.js can read it
+            sessionStorage.setItem('reimburse_role', role);
+            sessionStorage.setItem('reimburse_user', JSON.stringify({
+                role,
+                email,
+                name: role === 'employee' ? 'Sarah Chen' : role === 'manager' ? 'Alex Rivera' : 'Jordan Lee',
+                avatar: role === 'employee' ? 'S' : role === 'manager' ? 'A' : 'J',
+            }));
+            window.location.href = 'index.html';
+        }, 900);
+    }
+
+    // ── ENTER KEY SUPPORT ────────────────────
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const activeRole = document.querySelector('.role-tab.active')?.dataset.role;
+        if (activeRole) handleLogin(activeRole);
+    });
+
+    // ── CHECK IF ALREADY LOGGED IN ───────────
+    // (Optional: auto-redirect if session exists)
+    // const existingRole = sessionStorage.getItem('reimburse_role');
+    // if (existingRole) window.location.href = 'index.html';
+</script>
+</body>
+</html>

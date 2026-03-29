@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReimburseIO — Expense Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        // Auth guard — redirect to login if no session
+        (function(){
+            if (!sessionStorage.getItem('reimburse_role')) {
+                window.location.replace('login.html');
+            }
+        })();
+    </script>
+</head>
+<body>
+    <div id="app" class="app-container">
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass-panel">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" fill="white"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+                <h2>Reimburse<span class="logo-dot">IO</span></h2>
+            </div>
+
+            <div class="user-profile-card">
+                <div class="user-avatar" id="sidebar-avatar">S</div>
+                <div>
+                    <div class="user-name" id="sidebar-name">Sarah Chen</div>
+                    <div class="user-role-label" id="sidebar-role">Employee</div>
+                </div>
+            </div>
+
+            <nav>
+                <p class="nav-section-label">MENU</p>
+                <ul id="nav-menu">
+                    <li class="nav-item active" data-target="dashboard-view">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        Dashboard
+                    </li>
+                    <li class="nav-item" data-target="new-claim-view" id="nav-new-claim">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        New Claim
+                    </li>
+                    <li class="nav-item" data-target="approvals-view" id="nav-approvals" style="display:none;">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                        Approvals
+                        <span class="nav-badge" id="nav-approvals-badge" style="display:none;">0</span>
+                    </li>
+                    <li class="nav-item" data-target="analytics-view" id="nav-analytics">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        Analytics
+                    </li>
+                    <li class="nav-item" data-target="policy-view">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        Policy Rules
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <p class="nav-section-label">ROLE SWITCH</p>
+                <select id="role-selector" class="glass-input">
+                    <option value="employee">👤 Employee</option>
+                    <option value="manager">👔 Manager</option>
+                    <option value="finance">💼 Finance Admin</option>
+                </select>
+                <button id="reset-btn" class="btn btn-outlined btn-sm" style="margin-top:0.5rem;width:100%;">↺ Reset Demo Data</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- DASHBOARD VIEW -->
+            <section id="dashboard-view" class="view-section active">
+                <header class="section-header">
+                    <div>
+                        <h1>My Expenses</h1>
+                        <p class="subtitle">Track and manage your reimbursement claims.</p>
+                    </div>
+                    <button class="btn btn-primary" id="btn-create-new">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M12 5v14M5 12h14"/></svg>
+                        New Claim
+                    </button>
+                </header>
+
+                <div class="stats-row">
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon stat-blue">📄</div>
+                        <div class="stat-value" id="stat-total-claims">0</div>
+                        <div class="stat-label">Total Claims</div>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon stat-amber">⏳</div>
+                        <div class="stat-value" id="stat-pending">0</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon stat-green">✅</div>
+                        <div class="stat-value" id="stat-approved">0</div>
+                        <div class="stat-label">Approved</div>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon stat-purple">💰</div>
+                        <div class="stat-value" id="stat-total-usd">$0</div>
+                        <div class="stat-label">Total (USD)</div>
+                    </div>
+                </div>
+
+                <div class="filter-bar glass-panel">
+                    <div class="search-wrapper">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="search-input" class="glass-input search-input" placeholder="Search expenses...">
+                    </div>
+                    <select id="filter-status" class="glass-input filter-select">
+                        <option value="">All Status</option>
+                        <option value="Draft">Draft</option>
+                        <option value="Waiting Approval">Waiting Approval</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                        <option value="Paid">Paid</option>
+                    </select>
+                    <select id="filter-category" class="glass-input filter-select">
+                        <option value="">All Categories</option>
+                        <option value="Food">Food</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Mileage">Mileage</option>
+                        <option value="Hotel">Hotel</option>
+                        <option value="Supplies">Supplies</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <button class="btn btn-outlined btn-sm" id="export-csv-btn">↓ Export CSV</button>
+                </div>
+
+                <div class="glass-panel table-container">
+                    <table class="data-table" id="employee-expenses-table">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Paid By</th>
+                                <th>Amount</th>
+                                <th>USD Equiv.</th>
+                                <th>Status</th>
+                                <th>Receipt</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employee-table-body"></tbody>
+                    </table>
+                    <div id="empty-state" class="empty-state" style="display:none;">
+                        <div class="empty-icon">📋</div>
+                        <p>No expense claims found.</p>
+                        <button class="btn btn-primary" onclick="UI.switchView('new-claim-view')">Submit Your First Claim</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- NEW CLAIM VIEW -->
+            <section id="new-claim-view" class="view-section">
+                <header class="section-header">
+                    <div>
+                        <h1>Submit Expense Claim</h1>
+                        <p class="subtitle">Complete all steps to submit your reimbursement request.</p>
+                    </div>
+                    <button class="btn btn-outlined" id="btn-cancel-claim">← Back</button>
+                </header>
+
+                <div id="policy-alert" class="policy-alert" style="display:none;"></div>
+
+                <div class="form-wizard glass-panel">
+                    <div class="wizard-steps">
+                        <div class="wstep active" data-step="1"><span class="wstep-num">1</span><span class="wstep-label">Details</span></div>
+                        <div class="wstep-line"></div>
+                        <div class="wstep" data-step="2"><span class="wstep-num">2</span><span class="wstep-label">Receipt</span></div>
+                        <div class="wstep-line"></div>
+                        <div class="wstep" data-step="3"><span class="wstep-num">3</span><span class="wstep-label">Review</span></div>
+                    </div>
+
+                    <!-- Step 1 -->
+                    <div id="wizard-step-1" class="wizard-page">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Description <span class="required">*</span></label>
+                                <input type="text" id="expense-desc" required placeholder="e.g. Client Dinner at The Ivy" class="glass-input">
+                            </div>
+                            <div class="form-group">
+                                <label>Expense Date <span class="required">*</span></label>
+                                <input type="date" id="expense-date" required class="glass-input">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Category <span class="required">*</span></label>
+                                <select id="expense-category" class="glass-input" required>
+                                    <option value="">Select Category</option>
+                                    <option value="Food">🍽 Food & Dining</option>
+                                    <option value="Travel">✈ Travel & Transport</option>
+                                    <option value="Mileage">🚗 Mileage</option>
+                                    <option value="Hotel">🏨 Hotel & Accommodation</option>
+                                    <option value="Supplies">📦 Office Supplies</option>
+                                    <option value="Other">📌 Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Paid By</label>
+                                <select id="expense-paidby" class="glass-input">
+                                    <option value="Employee">Employee (Personal)</option>
+                                    <option value="Company Card">Company Card</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="mileage-section" class="mileage-card" style="display:none;">
+                            <h4>🚗 Mileage Calculator</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Distance Traveled</label>
+                                    <input type="number" id="mileage-distance" class="glass-input" placeholder="0" min="0" step="0.1">
+                                </div>
+                                <div class="form-group">
+                                    <label>Unit</label>
+                                    <select id="mileage-unit" class="glass-input">
+                                        <option value="miles">Miles ($0.67/mi)</option>
+                                        <option value="km">Kilometers ($0.42/km)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Calculated Amount (USD)</label>
+                                    <input type="text" id="mileage-calc-result" class="glass-input" readonly placeholder="Auto-calculated">
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-outlined btn-sm" id="apply-mileage-btn">Apply to Amount Field</button>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group" style="flex:2">
+                                <label>Total Amount <span class="required">*</span></label>
+                                <div class="input-currency-wrapper">
+                                    <input type="number" id="expense-amount" required min="0.01" step="0.01" class="glass-input" placeholder="0.00">
+                                    <select id="expense-currency" class="glass-input currency-picker">
+                                        <option value="USD">USD ($)</option>
+                                        <option value="EUR">EUR (€)</option>
+                                        <option value="INR">INR (₹)</option>
+                                        <option value="GBP">GBP (£)</option>
+                                        <option value="CAD">CAD (C$)</option>
+                                        <option value="AUD">AUD (A$)</option>
+                                        <option value="JPY">JPY (¥)</option>
+                                        <option value="SGD">SGD (S$)</option>
+                                    </select>
+                                </div>
+                                <div id="usd-conversion-preview" class="conversion-preview" style="display:none;"></div>
+                            </div>
+                            <div class="form-group">
+                                <label>Remarks / Notes</label>
+                                <input type="text" id="expense-remarks" class="glass-input" placeholder="Optional context for approver...">
+                            </div>
+                        </div>
+
+                        <div id="policy-warning-inline" class="policy-warning-inline" style="display:none;"></div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-primary" id="btn-next-step1">Next: Attach Receipt →</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div id="wizard-step-2" class="wizard-page" style="display:none;">
+                        <div class="receipt-upload-area" id="receipt-drop-zone">
+                            <div id="receipt-placeholder">
+                                <div class="upload-icon">📎</div>
+                                <p class="upload-title">Drag & drop receipt here</p>
+                                <p class="upload-sub">or</p>
+                                <label class="btn btn-outlined btn-sm" for="receipt-file-input" style="cursor:pointer;">Browse File</label>
+                                <input type="file" id="receipt-file-input" accept="image/*,.pdf" style="display:none;">
+                                <p class="upload-note">Accepts JPG, PNG, PDF — max 5MB</p>
+                            </div>
+                            <div id="receipt-preview" style="display:none;"></div>
+                        </div>
+
+                        <div id="ocr-result-card" class="ocr-card" style="display:none;">
+                            <div class="ocr-header">
+                                <span class="ocr-badge">✨ AI Receipt Analysis</span>
+                                <span class="ocr-sub">Simulated OCR — review and confirm</span>
+                            </div>
+                            <div class="ocr-fields">
+                                <div class="ocr-field">
+                                    <label>Detected Amount</label>
+                                    <input type="text" id="ocr-amount" class="glass-input" placeholder="Detected amount...">
+                                </div>
+                                <div class="ocr-field">
+                                    <label>Detected Date</label>
+                                    <input type="text" id="ocr-date" class="glass-input" placeholder="Detected date...">
+                                </div>
+                                <div class="ocr-field">
+                                    <label>Vendor / Merchant</label>
+                                    <input type="text" id="ocr-vendor" class="glass-input" placeholder="Vendor name...">
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" id="apply-ocr-btn">Apply to Form</button>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outlined" id="btn-prev-step2">← Back</button>
+                            <button type="button" class="btn btn-outlined" id="btn-skip-receipt">Skip (No Receipt)</button>
+                            <button type="button" class="btn btn-primary" id="btn-next-step2">Next: Review →</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div id="wizard-step-3" class="wizard-page" style="display:none;">
+                        <div class="review-card">
+                            <h3>📋 Claim Summary</h3>
+                            <div id="review-content" class="review-grid"></div>
+                        </div>
+                        <div id="duplicate-check-area" class="duplicate-warning" style="display:none;"></div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outlined" id="btn-prev-step3">← Back</button>
+                            <button type="button" class="btn btn-primary" id="btn-submit-claim">✓ Submit Claim</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- APPROVALS VIEW -->
+            <section id="approvals-view" class="view-section">
+                <header class="section-header">
+                    <div>
+                        <h1>Approvals Queue</h1>
+                        <p class="subtitle">Review and action expense claims from your team.</p>
+                    </div>
+                    <span class="badge-count" id="pending-count-badge">0 Pending</span>
+                </header>
+
+                <div class="stats-row">
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon stat-amber">⏳</div>
+                        <div class="stat-value" id="mgr-stat-pending">0</div>
+                        <div class="stat-label">Awaiting Review</div>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon stat-green">✅</div>
+                        <div class="stat-value" id="mgr-stat-approved">0</div>
+                        <div class="stat-label">Approved</div>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon stat-red">❌</div>
+                        <div class="stat-value" id="mgr-stat-rejected">0</div>
+                        <div class="stat-label">Rejected</div>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon stat-purple">💰</div>
+                        <div class="stat-value" id="mgr-stat-total-usd">$0</div>
+                        <div class="stat-label">Total Approved</div>
+                    </div>
+                </div>
+
+                <div class="glass-panel table-container">
+                    <div class="info-banner">💱 All amounts shown with USD equivalent for easy comparison</div>
+                    <div style="margin-bottom:1rem;">
+                        <select id="mgr-filter-status" class="glass-input filter-select">
+                            <option value="Waiting Approval">Pending Review</option>
+                            <option value="">All Claims</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Rejected">Rejected</option>
+                            <option value="Paid">Paid</option>
+                        </select>
+                    </div>
+                    <table class="data-table" id="manager-approvals-table">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Employee</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th>Requested</th>
+                                <th>USD Equiv.</th>
+                                <th>Policy Flag</th>
+                                <th>Receipt</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="manager-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ANALYTICS VIEW -->
+            <section id="analytics-view" class="view-section">
+                <header class="section-header">
+                    <div>
+                        <h1>Analytics & Reports</h1>
+                        <p class="subtitle">Insights into spending patterns and trends.</p>
+                    </div>
+                </header>
+
+                <div class="analytics-grid">
+                    <div class="glass-panel analytics-card">
+                        <h3 class="chart-title">Spending by Category</h3>
+                        <div class="chart-container">
+                            <canvas id="category-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-panel analytics-card">
+                        <h3 class="chart-title">Claims by Status</h3>
+                        <div class="chart-container">
+                            <canvas id="status-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-panel analytics-card analytics-wide">
+                        <h3 class="chart-title">Monthly Spending Trend (USD)</h3>
+                        <div class="chart-container chart-tall">
+                            <canvas id="trend-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-panel analytics-card">
+                        <h3 class="chart-title">Top Spenders</h3>
+                        <div id="top-spenders-list" class="top-spenders-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- POLICY VIEW -->
+            <section id="policy-view" class="view-section">
+                <header class="section-header">
+                    <div>
+                        <h1>Policy & Compliance</h1>
+                        <p class="subtitle">Spending limits and compliance rules by category.</p>
+                    </div>
+                </header>
+
+                <div class="policy-grid">
+                    <div class="glass-panel policy-card-item">
+                        <div class="policy-cat-icon">🍽</div>
+                        <div>
+                            <div class="policy-cat-name">Food & Dining</div>
+                            <div class="policy-limit">Limit: <strong>$75 per meal</strong></div>
+                            <div class="policy-rule">Receipt required over $25. Alcohol not reimbursable.</div>
+                        </div>
+                    </div>
+                    <div class="glass-panel policy-card-item">
+                        <div class="policy-cat-icon">✈</div>
+                        <div>
+                            <div class="policy-cat-name">Travel & Transport</div>
+                            <div class="policy-limit">Limit: <strong>$500 per trip</strong></div>
+                            <div class="policy-rule">Economy class only. Receipt required for all amounts.</div>
+                        </div>
+                    </div>
+                    <div class="glass-panel policy-card-item">
+                        <div class="policy-cat-icon">🚗</div>
+                        <div>
+                            <div class="policy-cat-name">Mileage</div>
+                            <div class="policy-limit">Rate: <strong>$0.67/mile · $0.42/km</strong></div>
+                            <div class="policy-rule">GPS/map proof required. Max 500 miles per claim.</div>
+                        </div>
+                    </div>
+                    <div class="glass-panel policy-card-item">
+                        <div class="policy-cat-icon">🏨</div>
+                        <div>
+                            <div class="policy-cat-name">Hotel & Accommodation</div>
+                            <div class="policy-limit">Limit: <strong>$200/night</strong></div>
+                            <div class="policy-rule">Folio receipt required. No personal charges.</div>
+                        </div>
+                    </div>
+                    <div class="glass-panel policy-card-item">
+                        <div class="policy-cat-icon">📦</div>
+                        <div>
+                            <div class="policy-cat-name">Office Supplies</div>
+                            <div class="policy-limit">Limit: <strong>$150 per claim</strong></div>
+                            <div class="policy-rule">Pre-approval needed over $100. Itemized receipt required.</div>
+                        </div>
+                    </div>
+                    <div class="glass-panel policy-card-item">
+                        <div class="policy-cat-icon">📌</div>
+                        <div>
+                            <div class="policy-cat-name">Other / Miscellaneous</div>
+                            <div class="policy-limit">Limit: <strong>$50 per claim</strong></div>
+                            <div class="policy-rule">Manager pre-approval required. Detailed description mandatory.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel compliance-note">
+                    <h3>📋 General Compliance Rules</h3>
+                    <ul class="compliance-list">
+                        <li>All claims must be submitted within <strong>30 days</strong> of the expense date.</li>
+                        <li>Receipts are mandatory for any expense over <strong>$10</strong>.</li>
+                        <li>Foreign currency claims are accepted and auto-converted to USD.</li>
+                        <li>Duplicate claims (same amount + date + category) are automatically flagged.</li>
+                        <li>Claims exceeding policy limits require VP-level approval.</li>
+                        <li>All data is audited and stored with full timestamps.</li>
+                    </ul>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Toast Container -->
+        <div id="toast-container"></div>
+
+        <!-- Rejection Modal -->
+        <div id="reject-modal" class="modal-overlay" style="display:none;">
+            <div class="modal glass-panel">
+                <h3>Reject Claim</h3>
+                <p style="color:#6b7280;margin-bottom:1rem;">Please provide a reason for rejection. This will be visible to the employee.</p>
+                <textarea id="reject-reason" class="glass-input" rows="3" placeholder="Enter rejection reason..."></textarea>
+                <div class="modal-actions">
+                    <button class="btn btn-outlined" id="cancel-reject">Cancel</button>
+                    <button class="btn btn-danger" id="confirm-reject">Confirm Rejection</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Receipt Viewer Modal -->
+        <div id="receipt-modal" class="modal-overlay" style="display:none;">
+            <div class="modal glass-panel" style="max-width:600px;width:90%;">
+                <div class="modal-header">
+                    <h3>Receipt Preview</h3>
+                    <button class="modal-close" id="close-receipt-modal">✕</button>
+                </div>
+                <div id="receipt-modal-body" style="text-align:center;padding:1rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
